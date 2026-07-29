@@ -1,7 +1,7 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState } from 'react';
 import { 
   ChevronLeft, ChevronRight, Play, Check, Plus, Layers, Video, Trash2, 
-  Star, Sparkles, ThumbsUp, ChevronDown, Volume2, VolumeX 
+  Star, Sparkles, ThumbsUp, ChevronDown 
 } from 'lucide-react';
 import { getThumbnailUrl } from '../utils/youtubeHelper';
 
@@ -19,12 +19,10 @@ export default function MediaRow({
   const rowRef = useRef(null);
   const [showLeftArrow, setShowLeftArrow] = useState(false);
   const [likedMap, setLikedMap] = useState({});
-  const [hoveredItem, setHoveredItem] = useState(null);
-  const [hoverPos, setHoverPos] = useState(null);
-  const hoverTimeoutRef = useRef(null);
+  const [hoveredCardId, setHoveredCardId] = useState(null);
 
   const handleScroll = (direction) => {
-    setHoveredItem(null);
+    setHoveredCardId(null);
     if (rowRef.current) {
       const { scrollLeft, clientWidth } = rowRef.current;
       const scrollAmount = direction === 'left' ? -clientWidth * 0.75 : clientWidth * 0.75;
@@ -33,7 +31,6 @@ export default function MediaRow({
   };
 
   const handleScrollEvent = () => {
-    setHoveredItem(null);
     if (rowRef.current) {
       setShowLeftArrow(rowRef.current.scrollLeft > 20);
     }
@@ -43,42 +40,6 @@ export default function MediaRow({
     e.stopPropagation();
     setLikedMap(prev => ({ ...prev, [id]: !prev[id] }));
   };
-
-  const handleMouseEnterCard = (e, item) => {
-    if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
-    
-    const rect = e.currentTarget.getBoundingClientRect();
-    const popoverWidth = 310;
-    
-    let left = rect.left - 25;
-    if (left < 10) left = 10;
-    if (left + popoverWidth > window.innerWidth - 10) {
-      left = window.innerWidth - popoverWidth - 10;
-    }
-
-    let top = rect.top - 24;
-    // If top popover overflows past navbar (56px)
-    if (top < 60) {
-      top = rect.top - 10;
-    }
-
-    hoverTimeoutRef.current = setTimeout(() => {
-      setHoverPos({ top, left, width: popoverWidth });
-      setHoveredItem(item);
-    }, 180);
-  };
-
-  const handleMouseLeaveCard = () => {
-    if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
-    setHoveredItem(null);
-  };
-
-  // Auto-dismiss hover popover on window scroll
-  useEffect(() => {
-    const handleWindowScroll = () => setHoveredItem(null);
-    window.addEventListener('scroll', handleWindowScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleWindowScroll);
-  }, []);
 
   if (!items || items.length === 0) return null;
 
@@ -108,8 +69,11 @@ export default function MediaRow({
         <div className="row-container" ref={rowRef} onScroll={handleScrollEvent}>
           {items.map((item) => {
             const isPlaylist = item.isPlaylist || item.type === 'playlist';
+            const isWatchlisted = watchlist.some(w => w.id === item.id);
+            const isLiked = !!likedMap[item.id];
             const progress = progressMap[item.id] || 0;
             const thumb = item.thumbnailUrl || getThumbnailUrl(item.videoId || item.id, 'hq');
+            const isHovered = hoveredCardId === item.id;
 
             let countLabel = 'PLAYLIST';
             if (item.episodesCount) {
@@ -126,13 +90,15 @@ export default function MediaRow({
             return (
               <div 
                 key={item.id} 
-                className="media-card-wrapper"
-                onMouseEnter={(e) => handleMouseEnterCard(e, item)}
-                onMouseLeave={handleMouseLeaveCard}
-                onClick={() => onSelectMedia(item)}
+                className={`media-card-wrapper ${isHovered ? 'hovered' : ''}`}
+                onMouseEnter={() => setHoveredCardId(item.id)}
+                onMouseLeave={() => setHoveredCardId(null)}
               >
-                {/* Base Unhovered Clean Netflix Poster Card */}
-                <div className="media-card">
+                {/* Base Unhovered Netflix Poster Card */}
+                <div 
+                  className="media-card"
+                  onClick={() => onSelectMedia(item)}
+                >
                   <div className="card-image-wrapper">
                     <img 
                       src={thumb} 
@@ -166,139 +132,132 @@ export default function MediaRow({
                       </div>
                     )}
                   </div>
+
+                  <div className="card-info-summary">
+                    <h4 className="card-title-summary">{item.title}</h4>
+                  </div>
                 </div>
+
+                {/* Instant Netflix Hover Popover Overlay */}
+                {isHovered && (
+                  <div 
+                    className="media-card-hover-popover"
+                    onClick={() => onSelectMedia(item)}
+                  >
+                    <div className="popover-thumb-wrapper">
+                      <img 
+                        src={thumb} 
+                        alt={item.title} 
+                        className="popover-thumb-img"
+                      />
+                      <div className="netflix-brand-badge popover-badge">N</div>
+                      
+                      {/* Admin Action Buttons */}
+                      {isAdminAuthenticated && (
+                        <div 
+                          className="popover-admin-bar"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {onSetFeatured && (
+                            <button
+                              className="admin-mini-btn gold"
+                              onClick={() => onSetFeatured(item)}
+                              title="Set as Featured Hero"
+                            >
+                              <Star size={13} fill="var(--accent-gold)" />
+                            </button>
+                          )}
+                          {onDeleteMedia && (
+                            <button
+                              className="admin-mini-btn red"
+                              onClick={() => onDeleteMedia(item.id)}
+                              title="Delete Stream"
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Interactive 4 Circular Button Bar matching screenshot */}
+                    <div className="popover-content-body">
+                      <div className="popover-action-buttons">
+                        <div className="action-buttons-left">
+                          {/* ⚪ White Circular Play Button */}
+                          <button 
+                            className="netflix-round-btn play-white"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onSelectMedia(item);
+                            }}
+                            title="Play Stream"
+                          >
+                            <Play fill="black" color="black" size={18} style={{ marginLeft: '2px' }} />
+                          </button>
+
+                          {/* 🔘 Checkmark / Plus Button */}
+                          <button 
+                            className={`netflix-round-btn ${isWatchlisted ? 'active-list' : ''}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onToggleWatchlist(item);
+                            }}
+                            title={isWatchlisted ? 'In My List' : 'Add to My List'}
+                          >
+                            {isWatchlisted ? <Check size={18} color="white" /> : <Plus size={18} color="white" />}
+                          </button>
+
+                          {/* 🔘 Thumbs Up Button */}
+                          <button 
+                            className={`netflix-round-btn ${isLiked ? 'active-like' : ''}`}
+                            onClick={(e) => toggleLike(e, item.id)}
+                            title={isLiked ? 'Liked' : 'Like Stream'}
+                          >
+                            <ThumbsUp size={16} color={isLiked ? 'var(--accent-red)' : 'white'} fill={isLiked ? 'var(--accent-red)' : 'none'} />
+                          </button>
+                        </div>
+
+                        {/* 🔘 Down Chevron Expand Button */}
+                        <div className="action-buttons-right">
+                          <button 
+                            className="netflix-round-btn expand-chevron"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onSelectMedia(item);
+                            }}
+                            title="More Info"
+                          >
+                            <ChevronDown size={18} color="white" />
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Specs Row */}
+                      <div className="popover-specs-row">
+                        <span className="match-score">{item.matchScore || '98% Match'}</span>
+                        <span className="rating-pill">{item.rating || 'HD'}</span>
+                        <span className="year-spec">{item.year || '2026'}</span>
+                      </div>
+
+                      {/* Title & Channel Sub */}
+                      <h4 className="popover-title">{item.title}</h4>
+                      <p className="popover-channel">{item.channelTitle || item.category || 'NVideos Stream'}</p>
+
+                      {/* Red Progress Bar */}
+                      {progress > 0 && (
+                        <div className="popover-progress-container">
+                          <div className="popover-progress-fill" style={{ width: `${Math.min(progress, 100)}%` }} />
+                          <span className="popover-progress-text">{progress}% watched</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
             );
           })}
         </div>
-
-        {/* Viewport Fixed Positioned Unclipped Netflix Hover Popover Overlay */}
-        {hoveredItem && hoverPos && (
-          <div 
-            className="media-card-hover-popover fixed-viewport"
-            style={{
-              position: 'fixed',
-              top: `${hoverPos.top}px`,
-              left: `${hoverPos.left}px`,
-              width: `${hoverPos.width}px`,
-              zIndex: 9999
-            }}
-            onMouseEnter={() => {
-              if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
-            }}
-            onMouseLeave={handleMouseLeaveCard}
-            onClick={() => onSelectMedia(hoveredItem)}
-          >
-            <div className="popover-thumb-wrapper">
-              <img 
-                src={hoveredItem.thumbnailUrl || getThumbnailUrl(hoveredItem.videoId || hoveredItem.id, 'hq')} 
-                alt={hoveredItem.title} 
-                className="popover-thumb-img"
-              />
-              <div className="netflix-brand-badge popover-badge">N</div>
-              
-              {/* Admin Action Buttons */}
-              {isAdminAuthenticated && (
-                <div 
-                  className="popover-admin-bar"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  {onSetFeatured && (
-                    <button
-                      className="admin-mini-btn gold"
-                      onClick={() => onSetFeatured(hoveredItem)}
-                      title="Set as Featured Hero"
-                    >
-                      <Star size={13} fill="var(--accent-gold)" />
-                    </button>
-                  )}
-                  {onDeleteMedia && (
-                    <button
-                      className="admin-mini-btn red"
-                      onClick={() => onDeleteMedia(hoveredItem.id)}
-                      title="Delete Stream"
-                    >
-                      <Trash2 size={13} />
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Interactive Button Action Bar matching user screenshot */}
-            <div className="popover-content-body">
-              <div className="popover-action-buttons">
-                <div className="action-buttons-left">
-                  {/* ⚪ White Circular Play Button */}
-                  <button 
-                    className="netflix-round-btn play-white"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onSelectMedia(hoveredItem);
-                    }}
-                    title="Play Stream"
-                  >
-                    <Play fill="black" color="black" size={18} style={{ marginLeft: '2px' }} />
-                  </button>
-
-                  {/* 🔘 Checkmark / Plus Button */}
-                  <button 
-                    className={`netflix-round-btn ${watchlist.some(w => w.id === hoveredItem.id) ? 'active-list' : ''}`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onToggleWatchlist(hoveredItem);
-                    }}
-                    title={watchlist.some(w => w.id === hoveredItem.id) ? 'In My List' : 'Add to My List'}
-                  >
-                    {watchlist.some(w => w.id === hoveredItem.id) ? <Check size={18} color="white" /> : <Plus size={18} color="white" />}
-                  </button>
-
-                  {/* 🔘 Thumbs Up Button */}
-                  <button 
-                    className={`netflix-round-btn ${likedMap[hoveredItem.id] ? 'active-like' : ''}`}
-                    onClick={(e) => toggleLike(e, hoveredItem.id)}
-                    title={likedMap[hoveredItem.id] ? 'Liked' : 'Like Stream'}
-                  >
-                    <ThumbsUp size={16} color={likedMap[hoveredItem.id] ? 'var(--accent-red)' : 'white'} fill={likedMap[hoveredItem.id] ? 'var(--accent-red)' : 'none'} />
-                  </button>
-                </div>
-
-                {/* 🔘 Down Chevron Expand Button */}
-                <div className="action-buttons-right">
-                  <button 
-                    className="netflix-round-btn expand-chevron"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onSelectMedia(hoveredItem);
-                    }}
-                    title="More Info"
-                  >
-                    <ChevronDown size={18} color="white" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Specs Row */}
-              <div className="popover-specs-row">
-                <span className="match-score">{hoveredItem.matchScore || '98% Match'}</span>
-                <span className="rating-pill">{hoveredItem.rating || 'HD'}</span>
-                <span className="year-spec">{hoveredItem.year || '2026'}</span>
-              </div>
-
-              {/* Title & Channel Sub */}
-              <h4 className="popover-title">{hoveredItem.title}</h4>
-              <p className="popover-channel">{hoveredItem.channelTitle || hoveredItem.category || 'NVideos Stream'}</p>
-
-              {/* Red Progress Bar */}
-              {progressMap[hoveredItem.id] > 0 && (
-                <div className="popover-progress-container">
-                  <div className="popover-progress-fill" style={{ width: `${Math.min(progressMap[hoveredItem.id], 100)}%` }} />
-                  <span className="popover-progress-text">{progressMap[hoveredItem.id]}% watched</span>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
 
         {/* Sleek Floating Glassmorphic Right Scroll Button */}
         {items.length > 3 && (

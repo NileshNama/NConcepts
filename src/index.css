@@ -1076,27 +1076,32 @@ body {
   right: 8px;
 }
 
+/* ROW CONTAINER WITH VERTICAL OVERFLOW CLEARANCE FOR POPPERS */
 .row-container {
   display: flex;
   gap: 14px;
   overflow-x: auto;
-  padding: 16px 6px 36px 6px;
+  padding: 30px 10px 50px 10px;
+  margin: -30px 0 -50px 0;
   scroll-behavior: smooth;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
-  overflow-y: visible;
 }
 
 .row-container::-webkit-scrollbar {
   display: none;
 }
 
-/* MEDIA CARD WRAPPER & HOVER EXPANSION POPOVER STYLES */
+/* MEDIA CARD WRAPPER & INSTANT HOVER EXPANSION POPOVER STYLES */
 .media-card-wrapper {
   flex: 0 0 260px;
   position: relative;
   border-radius: var(--radius-md);
   transition: all var(--transition-fast);
+}
+
+.media-card-wrapper.hovered {
+  z-index: 150;
 }
 
 .media-card {
@@ -1121,6 +1126,21 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.card-info-summary {
+  padding: 10px 12px;
+  background: var(--bg-card);
+}
+
+.card-title-summary {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
 }
 
 /* RED N BRAND BADGE */
@@ -1169,20 +1189,20 @@ body {
   z-index: 500;
   background: #181818;
   border-radius: 8px;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.15);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.15);
   overflow: hidden;
   cursor: pointer;
-  animation: popoverFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: popoverFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 [data-theme="light"] .media-card-hover-popover {
   background: #ffffff;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(20, 20, 20, 0.12);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(20, 20, 20, 0.12);
 }
 
 @keyframes popoverFadeIn {
-  from { opacity: 0; transform: scale(0.92) translateY(6px); }
-  to { opacity: 1; transform: scale(1.04) translateY(0); }
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1.05); }
 }
 
 .popover-thumb-wrapper {
