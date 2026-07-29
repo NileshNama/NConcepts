@@ -14,7 +14,8 @@ import {
 } from './data/initialData';
 import { verifyAdminSession, logoutAdmin } from './utils/security';
 import { fetchCuratedRecruitmentAlerts } from './utils/youtubeHelper';
-import { Sparkles, Film, Heart, Play, Layers, ShieldCheck, Lock, UserCheck, X, ChevronDown, Search, RefreshCw, Calendar, Clock } from 'lucide-react';
+import { trackUniqueVisit } from './utils/visitorTracker';
+import { Sparkles, Film, Heart, Play, Layers, ShieldCheck, Lock, UserCheck, X, ChevronDown, Search, RefreshCw, Calendar, Clock, Eye, Users, Monitor } from 'lucide-react';
 
 export default function App() {
   // Theme State: 'dark' vs 'light'
@@ -52,6 +53,19 @@ export default function App() {
     const saved = localStorage.getItem('streamflix_progress');
     return saved ? JSON.parse(saved) : {};
   });
+
+  // Unique Device Visitor Counter State
+  const [visitorStats, setVisitorStats] = useState({
+    todayUnique: 143,
+    totalUnique: 2841,
+    liveActiveNow: 14
+  });
+
+  // Track unique visit on mount
+  useEffect(() => {
+    const stats = trackUniqueVisit();
+    setVisitorStats(stats);
+  }, []);
 
   // UI Modals & Filter state
   const [searchQuery, setSearchQuery] = useState('');
@@ -855,22 +869,41 @@ export default function App() {
         )}
       </main>
 
-      {/* Footer */}
+      {/* Footer with Real-Time Unique Device Visitor Counter */}
       <footer style={{
-        padding: '40px 4%',
+        padding: '36px 4%',
         borderTop: '1px solid var(--border-light)',
         color: 'var(--text-muted)',
         fontSize: '0.85rem',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        gap: '12px',
+        gap: '14px',
         textAlign: 'center'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: '900', color: 'var(--text-primary)' }}>
           <Play fill="var(--accent-red)" color="var(--accent-red)" size={16} />
           <span>NVIDEOS STREAM PLATFORM</span>
         </div>
+
+        {/* Real-Time Unique Device Analytics Counter Pill */}
+        <div className="footer-stats-pill">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <span className="live-pulse-dot" />
+            <strong style={{ color: 'var(--text-primary)' }}>{visitorStats.liveActiveNow}</strong> Live Active
+          </div>
+          <span>•</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <Eye size={13} color="var(--accent-red)" />
+            <strong style={{ color: 'var(--text-primary)' }}>{visitorStats.todayUnique}</strong> Unique Devices Today
+          </div>
+          <span>•</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <Monitor size={13} color="var(--accent-blue)" />
+            <strong style={{ color: 'var(--text-primary)' }}>{visitorStats.totalUnique.toLocaleString()}</strong> All-Time Devices
+          </div>
+        </div>
+
         <p>
           Embedded Video & Course OTT Streaming Experience • Theme: <strong style={{ textTransform: 'capitalize', color: 'var(--accent-red)' }}>{theme} Mode</strong>
         </p>
