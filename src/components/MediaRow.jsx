@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { 
   ChevronLeft, ChevronRight, Play, Check, Plus, Layers, Video, Trash2, 
-  Star, Sparkles, ThumbsUp, ChevronDown 
+  Star, Sparkles, ThumbsUp, ChevronDown, Youtube 
 } from 'lucide-react';
 import { getThumbnailUrl } from '../utils/youtubeHelper';
 
@@ -44,7 +44,13 @@ export default function MediaRow({
   if (!items || items.length === 0) return null;
 
   return (
-    <div className="media-row">
+    <div 
+      className="media-row"
+      style={{
+        position: 'relative',
+        zIndex: hoveredCardId ? 200 : 10
+      }}
+    >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
         <h2 className="row-title">
           <span>{title}</span>
@@ -94,7 +100,7 @@ export default function MediaRow({
                 onMouseEnter={() => setHoveredCardId(item.id)}
                 onMouseLeave={() => setHoveredCardId(null)}
               >
-                {/* Base Unhovered Netflix Poster Card */}
+                {/* Base Unhovered Media Poster Card */}
                 <div 
                   className="media-card"
                   onClick={() => onSelectMedia(item)}
@@ -111,8 +117,10 @@ export default function MediaRow({
                       }}
                     />
 
-                    {/* Red N Netflix Brand Badge */}
-                    <div className="netflix-brand-badge">N</div>
+                    {/* Red YouTube Brand Badge */}
+                    <div className="youtube-brand-badge" title="YouTube Stream">
+                      <Youtube size={22} color="#FF0000" fill="#FF0000" />
+                    </div>
 
                     <div className={`type-badge ${isPlaylist ? 'playlist' : 'video'}`}>
                       {isPlaylist ? (
@@ -150,7 +158,10 @@ export default function MediaRow({
                         alt={item.title} 
                         className="popover-thumb-img"
                       />
-                      <div className="netflix-brand-badge popover-badge">N</div>
+                      {/* Red YouTube Brand Badge on Popover */}
+                      <div className="youtube-brand-badge popover-badge" title="YouTube Stream">
+                        <Youtube size={24} color="#FF0000" fill="#FF0000" />
+                      </div>
                       
                       {/* Admin Action Buttons */}
                       {isAdminAuthenticated && (
