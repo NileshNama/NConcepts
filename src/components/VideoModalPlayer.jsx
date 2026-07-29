@@ -29,7 +29,9 @@ export default function VideoModalPlayer({
   const [controlsVisible, setControlsVisible] = useState(true);
   
   const isPlaylist = item.isPlaylist || item.type === 'playlist';
-  const episodes = item.episodes || [];
+  
+  // Filter out any legacy dummy episode IDs (e.g. dQw4w9WgXcQ / ep-c1)
+  const episodes = (item.episodes || []).filter(ep => ep.videoId !== 'dQw4w9WgXcQ' && ep.id !== 'ep-c1');
   
   // Track active episode if playlist
   const [currentEpisodeIndex, setCurrentEpisodeIndex] = useState(0);
@@ -85,7 +87,7 @@ export default function VideoModalPlayer({
     return () => window.removeEventListener('message', handleYouTubeMessage);
   }, [hasNextEpisode, currentEpisodeIndex]);
 
-  // Derive embed URL based on active episode or video
+  // Derive embed URL based on active episode or video (Fallback to playlist item if activeEpisode is absent)
   const activeMediaItem = activeEpisode ? {
     id: activeEpisode.videoId,
     videoId: activeEpisode.videoId,

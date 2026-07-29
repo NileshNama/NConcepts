@@ -37,29 +37,31 @@ export default function AddContentModal({ isOpen, onClose, onAddContent, categor
     const cleanDesc = sanitizeInput(description) || 'Custom embedded YouTube content added by Admin.';
     const cleanTags = tagsInput ? tagsInput.split(',').map(t => sanitizeInput(t)).filter(Boolean) : ['Custom', category];
 
+    // Determine cover thumbnail image
+    let thumb = 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=800&auto=format&fit=crop';
+    if (parsed.videoId) {
+      thumb = getThumbnailUrl(parsed.videoId, 'maxres');
+    } else if (!isPlaylist && parsed.id) {
+      thumb = getThumbnailUrl(parsed.id, 'maxres');
+    }
+
     const newMedia = {
       id: `custom-${Date.now()}`,
       isPlaylist: isPlaylist,
       type: parsed.type,
-      videoId: isPlaylist ? null : parsed.id,
+      videoId: parsed.videoId || (isPlaylist ? null : parsed.id),
       playlistId: isPlaylist ? parsed.id : null,
       title: cleanTitle,
       channelTitle: cleanChannel,
       category: category,
       description: cleanDesc,
-      thumbnailUrl: isPlaylist 
-        ? 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=800&auto=format&fit=crop'
-        : getThumbnailUrl(parsed.id, 'maxres'),
-      backdropUrl: isPlaylist 
-        ? 'https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?q=80&w=1600&auto=format&fit=crop'
-        : getThumbnailUrl(parsed.id, 'maxres'),
+      thumbnailUrl: thumb,
+      backdropUrl: thumb,
       rating: 'HD',
       matchScore: '99% Match',
       year: '2026',
       tags: cleanTags,
-      episodes: isPlaylist ? [
-        { id: 'ep-c1', title: 'Episode 1: Intro', videoId: 'dQw4w9WgXcQ', duration: '10:00', description: 'Playlist content.' }
-      ] : []
+      episodes: [] // Clean empty episodes array so YouTube native playlist embeds stream the exact playlist
     };
 
     onAddContent(newMedia);

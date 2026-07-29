@@ -15,36 +15,56 @@ export const CURATED_RECRUITMENT_CHANNELS = [
  * Extracts YouTube Video ID or Playlist ID from various YouTube URL formats
  */
 export function extractYouTubeId(url) {
-  if (!url || typeof url !== 'string') return { type: null, id: null };
+  if (!url || typeof url !== 'string') return { type: null, id: null, videoId: null, playlistId: null };
 
   const trimmed = url.trim();
 
   // Security check: Reject malicious URL protocols or unknown domains
   if (!isSafeYouTubeUrl(trimmed) && trimmed.length > 15) {
-    return { type: null, id: null };
+    return { type: null, id: null, videoId: null, playlistId: null };
   }
+
+  // Extract video ID if present in query string or embed link
+  const videoRegExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+  const videoMatch = trimmed.match(videoRegExp);
+  const extractedVideoId = (videoMatch && videoMatch[2] && videoMatch[2].length === 11) 
+    ? sanitizeInput(videoMatch[2]) 
+    : null;
 
   // Playlist check
   const playlistMatch = trimmed.match(/[?&]list=([^#&?]+)/);
   if (playlistMatch && playlistMatch[1]) {
-    const cleanId = sanitizeInput(playlistMatch[1]);
-    return { type: 'playlist', id: cleanId };
+    const cleanPlaylistId = sanitizeInput(playlistMatch[1]);
+    return { 
+      type: 'playlist', 
+      id: cleanPlaylistId,
+      playlistId: cleanPlaylistId,
+      videoId: extractedVideoId 
+    };
   }
 
   // Standard Video check
-  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
-  const match = trimmed.match(regExp);
-
-  if (match && match[2].length === 11) {
-    return { type: 'video', id: sanitizeInput(match[2]) };
+  if (extractedVideoId) {
+    return { 
+      type: 'video', 
+      id: extractedVideoId, 
+      videoId: extractedVideoId,
+      playlistId: null 
+    };
   }
 
   // Raw 11-char ID direct entry fallback
   if (trimmed.length === 11 && !trimmed.includes('/')) {
-    return { type: 'video', id: sanitizeInput(trimmed) };
+    const cleanRawId = sanitizeInput(trimmed);
+    return { 
+      type: 'video', 
+      id: cleanRawId, 
+      videoId: cleanRawId,
+      playlistId: null 
+    };
   }
 
-  return { type: null, id: null };
+  return { type: null, id: null, videoId: null, playlistId: null };
 }
 
 /**
