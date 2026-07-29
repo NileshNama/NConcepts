@@ -45,7 +45,7 @@ export default function MediaRow({
 
   return (
     <div className="media-row">
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
         <h2 className="row-title">
           <span>{title}</span>
           <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: '600' }}>
@@ -138,7 +138,7 @@ export default function MediaRow({
                   </div>
                 </div>
 
-                {/* Instant Netflix Hover Popover Overlay */}
+                {/* Instant Unclipped Netflix Hover Popover Overlay */}
                 {isHovered && (
                   <div 
                     className="media-card-hover-popover"
@@ -180,7 +180,7 @@ export default function MediaRow({
                       )}
                     </div>
 
-                    {/* Interactive 4 Circular Button Bar matching screenshot */}
+                    {/* Interactive 4 Circular Button Bar matching user screenshot */}
                     <div className="popover-content-body">
                       <div className="popover-action-buttons">
                         <div className="action-buttons-left">

@@ -1008,7 +1008,7 @@ body {
 
 /* NETFLIX ROW TITLES & MEDIA CAROUSEL WRAPPER */
 .media-row {
-  margin-bottom: 28px;
+  margin-bottom: 32px;
   padding: 0 4%;
   position: relative;
 }
@@ -1018,7 +1018,7 @@ body {
   font-size: 1.35rem;
   font-weight: 800;
   letter-spacing: -0.025em;
-  margin-bottom: 10px;
+  margin-bottom: 16px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1076,13 +1076,13 @@ body {
   right: 8px;
 }
 
-/* ROW CONTAINER WITH VERTICAL OVERFLOW CLEARANCE FOR POPPERS */
+/* ROW CONTAINER WITH VERTICAL OVERFLOW CLEARANCE FOR UNCLIPPED HOVER CARDS */
 .row-container {
   display: flex;
   gap: 14px;
   overflow-x: auto;
-  padding: 30px 10px 50px 10px;
-  margin: -30px 0 -50px 0;
+  padding: 40px 10px 54px 10px;
+  margin: -30px 0 -44px 0;
   scroll-behavior: smooth;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
@@ -1092,9 +1092,11 @@ body {
   display: none;
 }
 
-/* MEDIA CARD WRAPPER & INSTANT HOVER EXPANSION POPOVER STYLES */
+/* STRICT UNIFORM EQUAL CARD DIMENSIONS ACROSS ALL ROWS */
 .media-card-wrapper {
-  flex: 0 0 260px;
+  flex: 0 0 260px !important;
+  width: 260px !important;
+  height: 180px !important;
   position: relative;
   border-radius: var(--radius-md);
   transition: all var(--transition-fast);
@@ -1105,7 +1107,10 @@ body {
 }
 
 .media-card {
-  width: 100%;
+  width: 260px !important;
+  height: 180px !important;
+  display: flex;
+  flex-direction: column;
   border-radius: var(--radius-md);
   overflow: hidden;
   background: var(--bg-card);
@@ -1117,7 +1122,7 @@ body {
 .card-image-wrapper {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  height: 144px !important; /* 16:9 ratio for 260px width */
   background: #000;
   overflow: hidden;
 }
@@ -1129,17 +1134,21 @@ body {
 }
 
 .card-info-summary {
-  padding: 10px 12px;
+  height: 36px !important;
+  padding: 8px 12px;
   background: var(--bg-card);
+  display: flex;
+  align-items: center;
 }
 
 .card-title-summary {
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   font-weight: 700;
   color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  width: 100%;
   line-height: 1.2;
 }
 
@@ -1180,10 +1189,10 @@ body {
   color: white;
 }
 
-/* NETFLIX CARD HOVER POPOVER MATCHING USER SCREENSHOT */
+/* NETFLIX CARD HOVER POPOVER MATCHING USER SCREENSHOT WITH UNCLIPPED MARGINS */
 .media-card-hover-popover {
   position: absolute;
-  top: -24px;
+  top: -10px;
   left: -20px;
   width: 300px;
   z-index: 500;
@@ -2117,7 +2126,18 @@ body {
   }
 
   .media-card-wrapper {
-    flex: 0 0 220px;
+    flex: 0 0 220px !important;
+    width: 220px !important;
+    height: 155px !important;
+  }
+
+  .media-card {
+    width: 220px !important;
+    height: 155px !important;
+  }
+
+  .card-image-wrapper {
+    height: 123px !important;
   }
 
   .row-title {
@@ -2182,15 +2202,27 @@ body {
   }
 
   .media-card-wrapper {
-    flex: 0 0 190px;
+    flex: 0 0 190px !important;
+    width: 190px !important;
+    height: 140px !important;
   }
 
-  .card-info {
-    padding: 10px;
+  .media-card {
+    width: 190px !important;
+    height: 140px !important;
   }
 
-  .card-title {
-    font-size: 0.85rem;
+  .card-image-wrapper {
+    height: 106px !important;
+  }
+
+  .card-info-summary {
+    height: 34px !important;
+    padding: 6px 8px;
+  }
+
+  .card-title-summary {
+    font-size: 0.8rem;
   }
 
   .episode-thumb-wrapper {
