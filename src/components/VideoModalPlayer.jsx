@@ -45,6 +45,45 @@ export default function VideoModalPlayer({
 
   const activeEpisode = isPlaylist && episodes.length > 0 ? episodes[currentEpisodeIndex] : null;
   const isWatchlisted = watchlist.some(w => w.id === item.id);
+  const hasNextEpisode = isPlaylist && currentEpisodeIndex < episodes.length - 1;
+
+  // Next Episode Handler
+  const handleNextEpisode = () => {
+    if (hasNextEpisode) {
+      setCurrentEpisodeIndex(prev => prev + 1);
+      setIsPlaying(true);
+    }
+  };
+
+  // Previous Episode Handler
+  const handlePrevEpisode = () => {
+    if (isPlaylist && currentEpisodeIndex > 0) {
+      setCurrentEpisodeIndex(prev => prev - 1);
+      setIsPlaying(true);
+    }
+  };
+
+  // Automatic Sequential Auto-Playback Listener for YouTube iFrame ENDED event (playerState === 0)
+  useEffect(() => {
+    const handleYouTubeMessage = (e) => {
+      try {
+        const data = JSON.parse(e.data);
+        // YouTube JS API postMessage: infoDelivery event with playerState 0 (ENDED)
+        if (data && data.event === 'infoDelivery' && data.info) {
+          if (data.info.playerState === 0) {
+            if (hasNextEpisode) {
+              handleNextEpisode();
+            }
+          }
+        }
+      } catch (err) {
+        // Ignore non-JSON postMessage events
+      }
+    };
+
+    window.addEventListener('message', handleYouTubeMessage);
+    return () => window.removeEventListener('message', handleYouTubeMessage);
+  }, [hasNextEpisode, currentEpisodeIndex]);
 
   // Derive embed URL based on active episode or video
   const activeMediaItem = activeEpisode ? {
@@ -106,12 +145,6 @@ export default function VideoModalPlayer({
       if (inactivityTimerRef.current) clearTimeout(inactivityTimerRef.current);
     };
   }, [screenMode, showSpeedMenu, showEpisodesDrawer]);
-
-  const handleNextEpisode = () => {
-    if (isPlaylist && currentEpisodeIndex < episodes.length - 1) {
-      setCurrentEpisodeIndex(prev => prev + 1);
-    }
-  };
 
   const handleShare = () => {
     const urlToShare = activeEpisode 
@@ -214,6 +247,18 @@ export default function VideoModalPlayer({
                   <RotateCw size={22} />
                 </button>
 
+                {/* Next Episode Button in Control Bar */}
+                {hasNextEpisode && (
+                  <button 
+                    className="netflix-control-btn" 
+                    onClick={handleNextEpisode}
+                    title="Next Episode in Sequence"
+                    style={{ background: 'var(--accent-red)', borderRadius: '50%', padding: '6px' }}
+                  >
+                    <SkipForward size={20} fill="white" />
+                  </button>
+                )}
+
                 {/* Mute / Volume */}
                 <button 
                   className="netflix-control-btn" 
@@ -232,17 +277,6 @@ export default function VideoModalPlayer({
               </div>
 
               <div className="netflix-control-right">
-                {/* Next Episode Button */}
-                {isPlaylist && (
-                  <button 
-                    className="netflix-control-btn" 
-                    onClick={handleNextEpisode}
-                    title="Next Episode"
-                  >
-                    <SkipForward size={22} />
-                  </button>
-                )}
-
                 {/* Episodes Drawer Toggle (For Playlists) */}
                 {isPlaylist && (
                   <button 
@@ -361,6 +395,18 @@ export default function VideoModalPlayer({
                     <Play fill="white" size={18} />
                     <span>Fullscreen Cinema</span>
                   </button>
+
+                  {/* Prominent Next Episode Action Button for Playlists */}
+                  {hasNextEpisode && (
+                    <button 
+                      className="btn btn-primary" 
+                      onClick={handleNextEpisode}
+                      style={{ background: 'var(--accent-blue)', boxShadow: '0 4px 14px rgba(2, 136, 209, 0.35)' }}
+                    >
+                      <SkipForward size={18} fill="white" />
+                      <span>Next Episode</span>
+                    </button>
+                  )}
 
                   <button 
                     className="btn btn-secondary"
