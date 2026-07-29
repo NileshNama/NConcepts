@@ -55,7 +55,8 @@ export default function VideoModalPlayer({
 
   const embedUrl = getEmbedUrl(activeMediaItem, { 
     autoplay: isPlaying ? 1 : 0, 
-    mute: isMuted ? 1 : 0 
+    mute: isMuted ? 1 : 0,
+    controls: 1
   });
 
   // Handle native browser HTML5 Fullscreen API
@@ -72,6 +73,17 @@ export default function VideoModalPlayer({
       setScreenMode('fullscreen');
     }
   };
+
+  // Listen to native browser ESC key or fullscreenchange event
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      if (!document.fullscreenElement && screenMode === 'fullscreen') {
+        setScreenMode('modal');
+      }
+    };
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+  }, [screenMode]);
 
   // Auto-hide controls after 3.5 seconds of inactivity in Fullscreen or Theater mode
   const handleMouseMove = () => {
@@ -130,7 +142,7 @@ export default function VideoModalPlayer({
           <div className="modal-top-header">
             <div className="modal-header-title">
               <Play fill="var(--accent-red)" color="var(--accent-red)" size={16} />
-              <span>STREAMFLIX CINEMA</span>
+              <span>NVIDEOS STREAM CINEMA</span>
             </div>
             <button className="btn-icon modal-close-btn-header" onClick={onClose} aria-label="Close modal">
               <X size={18} />
@@ -158,23 +170,22 @@ export default function VideoModalPlayer({
               {activeEpisode ? `${item.title} — ${activeEpisode.title}` : item.title}
             </div>
 
-            <button className="netflix-icon-btn" title="Report issue / Options">
-              <Flag size={20} />
+            <button className="netflix-icon-btn" onClick={handleToggleFullscreen} title="Toggle Fullscreen">
+              {screenMode === 'fullscreen' ? <Minimize size={20} /> : <Maximize size={20} />}
             </button>
           </div>
         )}
 
-        {/* Clean 16:9 Video Player Container */}
+        {/* Clean 16:9 Video Player Container with Custom Streaming Controls */}
         <div className={`player-wrapper ${screenMode}-wrapper`}>
           <iframe
             src={embedUrl}
             title={item.title}
             className="player-iframe"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen
           />
 
-          {/* Netflix Custom Control Bar Overlay (Rendered ONLY in Fullscreen / Theater Mode) */}
+          {/* Our Custom Fullscreen Control Bar Overlay */}
           {(screenMode === 'fullscreen' || screenMode === 'theater') && (
             <div className={`netflix-custom-control-bar ${controlsVisible ? 'visible' : 'hidden'}`}>
               <div className="netflix-control-left">

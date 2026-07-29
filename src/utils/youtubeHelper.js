@@ -63,18 +63,18 @@ export function getThumbnailUrl(videoId, quality = 'maxres') {
 }
 
 /**
- * Generates iframe Embed URL for single video or playlist (Enforces HTTPS & nocookie origin)
+ * Generates iframe Embed URL for single video or playlist (Enforces HTTPS, nocookie origin, and disables native YouTube overlays)
  */
 export function getEmbedUrl(item, options = {}) {
-  const { autoplay = 1, mute = 0, start = 0 } = options;
+  const { autoplay = 1, mute = 0, start = 0, controls = 1 } = options;
   
   if (item.type === 'playlist' || item.isPlaylist) {
     const playlistId = sanitizeInput(item.playlistId || item.id);
-    return `https://www.youtube-nocookie.com/embed/videoseries?list=${playlistId}&autoplay=${autoplay}&enablejsapi=1&rel=0&modestbranding=1`;
+    return `https://www.youtube-nocookie.com/embed/videoseries?list=${playlistId}&autoplay=${autoplay}&controls=${controls}&fs=0&enablejsapi=1&rel=0&modestbranding=1&iv_load_policy=3`;
   }
 
   const videoId = sanitizeInput(item.videoId || item.id);
-  let url = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=${autoplay}&mute=${mute}&enablejsapi=1&rel=0&modestbranding=1`;
+  let url = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=${autoplay}&mute=${mute}&controls=${controls}&fs=0&enablejsapi=1&rel=0&modestbranding=1&iv_load_policy=3`;
   if (start > 0) {
     url += `&start=${Math.floor(start)}`;
   }
