@@ -44,13 +44,7 @@ export default function MediaRow({
   if (!items || items.length === 0) return null;
 
   return (
-    <div 
-      className="media-row"
-      style={{
-        position: 'relative',
-        zIndex: hoveredCardId ? 200 : 10
-      }}
-    >
+    <div className="media-row">
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
         <h2 className="row-title">
           <span>{title}</span>
@@ -73,13 +67,14 @@ export default function MediaRow({
         )}
 
         <div className="row-container" ref={rowRef} onScroll={handleScrollEvent}>
-          {items.map((item) => {
+          {items.map((item, idx) => {
             const isPlaylist = item.isPlaylist || item.type === 'playlist';
             const isWatchlisted = watchlist.some(w => w.id === item.id);
             const isLiked = !!likedMap[item.id];
             const progress = progressMap[item.id] || 0;
             const thumb = item.thumbnailUrl || getThumbnailUrl(item.videoId || item.id, 'hq');
             const isHovered = hoveredCardId === item.id;
+            const isEndCard = idx > 0 && idx === items.length - 1;
 
             let countLabel = 'PLAYLIST';
             if (item.episodesCount) {
@@ -150,6 +145,9 @@ export default function MediaRow({
                 {isHovered && (
                   <div 
                     className="media-card-hover-popover"
+                    style={{
+                      left: isEndCard ? '-40px' : '-20px'
+                    }}
                     onClick={() => onSelectMedia(item)}
                   >
                     <div className="popover-thumb-wrapper">

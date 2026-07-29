@@ -1006,12 +1006,19 @@ body {
   backdrop-filter: blur(4px);
 }
 
-/* NETFLIX ROW TITLES & MEDIA CAROUSEL WRAPPER */
+/* NETFLIX ROW TITLES & MEDIA CAROUSEL WRAPPER WITH PURE CSS Z-INDEX ELEVATION */
 .media-row {
   margin-bottom: 32px;
   padding: 0 4%;
   position: relative;
   overflow: visible !important;
+  z-index: 10;
+  transition: z-index 0.1s ease;
+}
+
+.media-row:hover,
+.media-row:focus-within {
+  z-index: 990 !important;
 }
 
 .row-title {
@@ -1103,10 +1110,12 @@ body {
   position: relative;
   border-radius: var(--radius-md);
   transition: all var(--transition-fast);
+  z-index: 10;
 }
 
+.media-card-wrapper:hover,
 .media-card-wrapper.hovered {
-  z-index: 150;
+  z-index: 999 !important;
 }
 
 .media-card {
@@ -1183,6 +1192,7 @@ body {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
+  z-index: 5;
 }
 
 .type-badge.playlist {
@@ -1201,7 +1211,7 @@ body {
   top: -10px;
   left: -20px;
   width: 300px;
-  z-index: 500;
+  z-index: 9999 !important;
   background: #181818 !important;
   border-radius: 8px;
   box-shadow: 0 20px 48px rgba(0, 0, 0, 0.98), 0 0 0 1px rgba(255, 255, 255, 0.15);
