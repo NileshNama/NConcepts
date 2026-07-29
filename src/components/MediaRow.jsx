@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { 
   ChevronLeft, ChevronRight, Play, Check, Plus, Layers, Video, Trash2, 
-  Star, Sparkles, ThumbsUp, ChevronDown, Youtube 
+  Star, Sparkles, ThumbsUp, ChevronDown 
 } from 'lucide-react';
 import { getThumbnailUrl } from '../utils/youtubeHelper';
 
@@ -44,7 +44,14 @@ export default function MediaRow({
   if (!items || items.length === 0) return null;
 
   return (
-    <div className="media-row">
+    <div 
+      className="media-row"
+      style={{
+        position: 'relative',
+        isolation: 'isolate',
+        zIndex: hoveredCardId ? 200 : 10
+      }}
+    >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
         <h2 className="row-title">
           <span>{title}</span>
@@ -74,7 +81,18 @@ export default function MediaRow({
             const progress = progressMap[item.id] || 0;
             const thumb = item.thumbnailUrl || getThumbnailUrl(item.videoId || item.id, 'hq');
             const isHovered = hoveredCardId === item.id;
-            const isEndCard = idx > 0 && idx === items.length - 1;
+            
+            const isFirst = idx === 0;
+            const isLast = idx === items.length - 1;
+
+            const popoverPosStyle = {};
+            if (isFirst) {
+              popoverPosStyle.left = '0px';
+            } else if (isLast && items.length > 2) {
+              popoverPosStyle.right = '0px';
+            } else {
+              popoverPosStyle.left = '-15px';
+            }
 
             let countLabel = 'PLAYLIST';
             if (item.episodesCount) {
@@ -112,11 +130,6 @@ export default function MediaRow({
                       }}
                     />
 
-                    {/* Red YouTube Brand Badge */}
-                    <div className="youtube-brand-badge" title="YouTube Stream">
-                      <Youtube size={22} color="#FF0000" fill="#FF0000" />
-                    </div>
-
                     <div className={`type-badge ${isPlaylist ? 'playlist' : 'video'}`}>
                       {isPlaylist ? (
                         <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
@@ -145,9 +158,7 @@ export default function MediaRow({
                 {isHovered && (
                   <div 
                     className="media-card-hover-popover"
-                    style={{
-                      left: isEndCard ? '-40px' : '-20px'
-                    }}
+                    style={popoverPosStyle}
                     onClick={() => onSelectMedia(item)}
                   >
                     <div className="popover-thumb-wrapper">
@@ -156,10 +167,6 @@ export default function MediaRow({
                         alt={item.title} 
                         className="popover-thumb-img"
                       />
-                      {/* Red YouTube Brand Badge on Popover */}
-                      <div className="youtube-brand-badge popover-badge" title="YouTube Stream">
-                        <Youtube size={24} color="#FF0000" fill="#FF0000" />
-                      </div>
                       
                       {/* Admin Action Buttons */}
                       {isAdminAuthenticated && (

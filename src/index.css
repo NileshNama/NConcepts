@@ -1008,10 +1008,11 @@ body {
 
 /* NETFLIX ROW TITLES & MEDIA CAROUSEL WRAPPER WITH PURE CSS Z-INDEX ELEVATION */
 .media-row {
-  margin-bottom: 32px;
+  margin-bottom: 44px;
   padding: 0 4%;
   position: relative;
   overflow: visible !important;
+  isolation: isolate;
   z-index: 10;
   transition: z-index 0.1s ease;
 }
@@ -1085,14 +1086,14 @@ body {
   right: 8px;
 }
 
-/* ROW CONTAINER WITH 140px VERTICAL OVERFLOW CLEARANCE FOR UNCLIPPED HOVER CARDS */
+/* ROW CONTAINER WITH 100px VERTICAL OVERFLOW CLEARANCE FOR COMPACT HARMONIOUS HOVER CARDS */
 .row-container {
   display: flex;
   gap: 14px;
   overflow-x: auto;
   overflow-y: visible !important;
-  padding: 40px 10px 140px 10px !important;
-  margin: -30px 0 -130px 0 !important;
+  padding: 30px 10px 90px 10px !important;
+  margin: -20px 0 -80px 0 !important;
   scroll-behavior: smooth;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
@@ -1164,24 +1165,6 @@ body {
   line-height: 1.2;
 }
 
-/* RED YOUTUBE BRAND BADGE */
-.youtube-brand-badge {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 10;
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.9));
-  user-select: none;
-  transition: transform var(--transition-fast);
-}
-
-.youtube-brand-badge:hover {
-  transform: scale(1.1);
-}
-
 .type-badge {
   position: absolute;
   top: 8px;
@@ -1205,35 +1188,34 @@ body {
   color: white;
 }
 
-/* NETFLIX CARD HOVER POPOVER MATCHING USER SCREENSHOT WITH UNCLIPPED MARGINS */
+/* NETFLIX CARD COMPACT HARMONIOUS HOVER POPOVER (290px x 240px) */
 .media-card-hover-popover {
   position: absolute;
   top: -10px;
-  left: -20px;
-  width: 300px;
+  width: 290px;
   z-index: 9999 !important;
   background: #181818 !important;
   border-radius: 8px;
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.98), 0 0 0 1px rgba(255, 255, 255, 0.15);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.96), 0 0 0 1px rgba(255, 255, 255, 0.15);
   overflow: hidden;
   cursor: pointer;
-  animation: popoverFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: popoverFadeIn 0.16s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 [data-theme="light"] .media-card-hover-popover {
   background: #ffffff !important;
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(20, 20, 20, 0.12);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(20, 20, 20, 0.12);
 }
 
 @keyframes popoverFadeIn {
-  from { opacity: 0; transform: scale(0.94); }
-  to { opacity: 1; transform: scale(1.05); }
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1.04); }
 }
 
 .popover-thumb-wrapper {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  height: 163px !important; /* 16:9 ratio for 290px width */
   background: #000;
   overflow: hidden;
 }
@@ -1242,11 +1224,6 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-.popover-badge {
-  top: 10px;
-  left: 10px;
 }
 
 .popover-admin-bar {
@@ -1280,10 +1257,10 @@ body {
 }
 
 .popover-content-body {
-  padding: 14px 16px 16px 16px;
+  padding: 12px 14px 14px 14px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   background: #181818 !important;
 }
 
@@ -1305,8 +1282,8 @@ body {
 }
 
 .netflix-round-btn {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   border: 2px solid rgba(255, 255, 255, 0.5);
   background: rgba(42, 42, 42, 0.7);
@@ -1325,7 +1302,7 @@ body {
 .netflix-round-btn:hover {
   border-color: #ffffff;
   background: rgba(255, 255, 255, 0.25);
-  transform: scale(1.1);
+  transform: scale(1.08);
 }
 
 .netflix-round-btn.play-white {
@@ -1335,7 +1312,7 @@ body {
 
 .netflix-round-btn.play-white:hover {
   background: #e6e6e6 !important;
-  transform: scale(1.1);
+  transform: scale(1.08);
 }
 
 .netflix-round-btn.active-list {
@@ -1352,7 +1329,7 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
 }
 
@@ -1365,7 +1342,7 @@ body {
   border: 1px solid var(--border-light);
   padding: 1px 5px;
   border-radius: 3px;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   color: var(--text-primary);
 }
 
@@ -1374,7 +1351,7 @@ body {
 }
 
 .popover-title {
-  font-size: 0.94rem;
+  font-size: 0.9rem;
   font-weight: 800;
   color: var(--text-primary);
   line-height: 1.25;
@@ -1386,7 +1363,7 @@ body {
 }
 
 .popover-channel {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: var(--text-secondary);
   margin: 0;
   white-space: nowrap;
@@ -1395,7 +1372,7 @@ body {
 }
 
 .popover-progress-container {
-  margin-top: 4px;
+  margin-top: 2px;
   width: 100%;
 }
 
@@ -1406,7 +1383,7 @@ body {
 }
 
 .popover-progress-text {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   color: var(--text-muted);
   font-weight: 600;
   display: block;
