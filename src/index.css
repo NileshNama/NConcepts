@@ -1011,6 +1011,7 @@ body {
   margin-bottom: 32px;
   padding: 0 4%;
   position: relative;
+  overflow: visible !important;
 }
 
 .row-title {
@@ -1028,6 +1029,7 @@ body {
 .media-row-wrapper {
   position: relative;
   width: 100%;
+  overflow: visible !important;
 }
 
 /* SLEEK FLOATING GLASSMORPHIC CAROUSEL BUTTONS */
@@ -1076,13 +1078,14 @@ body {
   right: 8px;
 }
 
-/* ROW CONTAINER WITH VERTICAL OVERFLOW CLEARANCE FOR UNCLIPPED HOVER CARDS */
+/* ROW CONTAINER WITH 140px VERTICAL OVERFLOW CLEARANCE FOR UNCLIPPED HOVER CARDS */
 .row-container {
   display: flex;
   gap: 14px;
   overflow-x: auto;
-  padding: 40px 10px 54px 10px;
-  margin: -30px 0 -44px 0;
+  overflow-y: visible !important;
+  padding: 40px 10px 140px 10px !important;
+  margin: -30px 0 -130px 0 !important;
   scroll-behavior: smooth;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
@@ -1196,17 +1199,17 @@ body {
   left: -20px;
   width: 300px;
   z-index: 500;
-  background: #181818;
+  background: #181818 !important;
   border-radius: 8px;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.15);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.98), 0 0 0 1px rgba(255, 255, 255, 0.15);
   overflow: hidden;
   cursor: pointer;
   animation: popoverFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 [data-theme="light"] .media-card-hover-popover {
-  background: #ffffff;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(20, 20, 20, 0.12);
+  background: #ffffff !important;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(20, 20, 20, 0.12);
 }
 
 @keyframes popoverFadeIn {
@@ -1265,10 +1268,15 @@ body {
 }
 
 .popover-content-body {
-  padding: 14px 16px;
+  padding: 14px 16px 16px 16px;
   display: flex;
   flex-direction: column;
   gap: 10px;
+  background: #181818 !important;
+}
+
+[data-theme="light"] .popover-content-body {
+  background: #ffffff !important;
 }
 
 /* 4 CIRCULAR ACTION BUTTONS BAR MATCHING SCREENSHOT */
