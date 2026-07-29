@@ -1,5 +1,8 @@
 import React, { useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Play, Check, Plus, Layers, Video, Trash2, Star, Sparkles } from 'lucide-react';
+import { 
+  ChevronLeft, ChevronRight, Play, Check, Plus, Layers, Video, Trash2, 
+  Star, Sparkles, ThumbsUp, ChevronDown, Volume2, VolumeX 
+} from 'lucide-react';
 import { getThumbnailUrl } from '../utils/youtubeHelper';
 
 export default function MediaRow({ 
@@ -15,6 +18,9 @@ export default function MediaRow({
 }) {
   const rowRef = useRef(null);
   const [showLeftArrow, setShowLeftArrow] = useState(false);
+  const [likedMap, setLikedMap] = useState({});
+  const [hoveredCardId, setHoveredCardId] = useState(null);
+  const hoverTimeoutRef = useRef(null);
 
   const handleScroll = (direction) => {
     if (rowRef.current) {
@@ -28,6 +34,23 @@ export default function MediaRow({
     if (rowRef.current) {
       setShowLeftArrow(rowRef.current.scrollLeft > 20);
     }
+  };
+
+  const toggleLike = (e, id) => {
+    e.stopPropagation();
+    setLikedMap(prev => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const handleMouseEnter = (id) => {
+    if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
+    hoverTimeoutRef.current = setTimeout(() => {
+      setHoveredCardId(id);
+    }, 150);
+  };
+
+  const handleMouseLeave = () => {
+    if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
+    setHoveredCardId(null);
   };
 
   if (!items || items.length === 0) return null;
@@ -59,10 +82,11 @@ export default function MediaRow({
           {items.map((item) => {
             const isPlaylist = item.isPlaylist || item.type === 'playlist';
             const isWatchlisted = watchlist.some(w => w.id === item.id);
+            const isLiked = !!likedMap[item.id];
             const progress = progressMap[item.id] || 0;
             const thumb = item.thumbnailUrl || getThumbnailUrl(item.videoId || item.id, 'hq');
+            const isHovered = hoveredCardId === item.id;
 
-            // Format episode badge cleanly without word duplication
             let countLabel = 'PLAYLIST';
             if (item.episodesCount) {
               const countStr = String(item.episodesCount).toUpperCase();
@@ -78,137 +102,166 @@ export default function MediaRow({
             return (
               <div 
                 key={item.id} 
-                className="media-card"
-                onClick={() => onSelectMedia(item)}
+                className={`media-card-wrapper ${isHovered ? 'hovered' : ''}`}
+                onMouseEnter={() => handleMouseEnter(item.id)}
+                onMouseLeave={handleMouseLeave}
               >
-                <div className="card-image-wrapper">
-                  <img 
-                    src={thumb} 
-                    alt={item.title} 
-                    className="card-image"
-                    loading="lazy"
-                    onError={(e) => {
-                      e.target.onerror = null;
-                      e.target.src = 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=600&auto=format&fit=crop';
-                    }}
-                  />
+                {/* Base Unhovered Netflix Poster Card */}
+                <div 
+                  className="media-card"
+                  onClick={() => onSelectMedia(item)}
+                >
+                  <div className="card-image-wrapper">
+                    <img 
+                      src={thumb} 
+                      alt={item.title} 
+                      className="card-image"
+                      loading="lazy"
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=600&auto=format&fit=crop';
+                      }}
+                    />
 
-                  <div className={`type-badge ${isPlaylist ? 'playlist' : 'video'}`}>
-                    {isPlaylist ? (
-                      <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        <Layers size={11} /> {countLabel}
-                      </span>
-                    ) : (
-                      <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        <Video size={11} /> STREAM
-                      </span>
-                    )}
-                  </div>
+                    {/* Red N Netflix Brand Badge */}
+                    <div className="netflix-brand-badge">N</div>
 
-                  <div className="card-play-overlay">
-                    <div className="play-bubble">
-                      <Play fill="white" size={20} style={{ marginLeft: '2px' }} />
+                    <div className={`type-badge ${isPlaylist ? 'playlist' : 'video'}`}>
+                      {isPlaylist ? (
+                        <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                          <Layers size={11} /> {countLabel}
+                        </span>
+                      ) : (
+                        <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                          <Video size={11} /> STREAM
+                        </span>
+                      )}
                     </div>
 
-                    {/* Admin Action Bar on Hover */}
-                    {isAdminAuthenticated && (
-                      <div 
-                        style={{
-                          position: 'absolute',
-                          top: '8px',
-                          right: '8px',
-                          display: 'flex',
-                          gap: '6px'
-                        }}
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        {onSetFeatured && (
-                          <button
-                            onClick={() => onSetFeatured(item)}
-                            style={{
-                              background: 'rgba(0,0,0,0.85)',
-                              color: 'var(--accent-gold)',
-                              border: '1px solid rgba(255,255,255,0.3)',
-                              borderRadius: '50%',
-                              width: '30px',
-                              height: '30px',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              cursor: 'pointer'
-                            }}
-                            title="Set as Featured Hero Banner"
-                          >
-                            <Star size={14} fill="var(--accent-gold)" />
-                          </button>
-                        )}
-                        {onDeleteMedia && (
-                          <button
-                            onClick={() => onDeleteMedia(item.id)}
-                            style={{
-                              background: 'rgba(229, 9, 20, 0.9)',
-                              color: 'white',
-                              border: 'none',
-                              borderRadius: '50%',
-                              width: '30px',
-                              height: '30px',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              cursor: 'pointer'
-                            }}
-                            title="Delete from Platform"
-                          >
-                            <Trash2 size={14} />
-                          </button>
-                        )}
+                    {progress > 0 && (
+                      <div className="progress-bar-container">
+                        <div className="progress-bar-fill" style={{ width: `${Math.min(progress, 100)}%` }} />
                       </div>
                     )}
                   </div>
+                </div>
 
-                  {progress > 0 && (
-                    <div className="progress-bar-container">
-                      <div className="progress-bar-fill" style={{ width: `${Math.min(progress, 100)}%` }} />
+                {/* Expanded Netflix Hover Card Popover */}
+                {isHovered && (
+                  <div 
+                    className="media-card-hover-popover"
+                    onClick={() => onSelectMedia(item)}
+                  >
+                    <div className="popover-thumb-wrapper">
+                      <img 
+                        src={thumb} 
+                        alt={item.title} 
+                        className="popover-thumb-img"
+                      />
+                      <div className="netflix-brand-badge popover-badge">N</div>
+                      
+                      {/* Admin Action Buttons */}
+                      {isAdminAuthenticated && (
+                        <div 
+                          className="popover-admin-bar"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {onSetFeatured && (
+                            <button
+                              className="admin-mini-btn gold"
+                              onClick={() => onSetFeatured(item)}
+                              title="Set as Featured Hero"
+                            >
+                              <Star size={13} fill="var(--accent-gold)" />
+                            </button>
+                          )}
+                          {onDeleteMedia && (
+                            <button
+                              className="admin-mini-btn red"
+                              onClick={() => onDeleteMedia(item.id)}
+                              title="Delete Stream"
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
 
-                <div className="card-info">
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', marginBottom: '4px' }}>
-                    <span style={{ fontSize: '0.72rem', fontWeight: '800', color: '#46d369' }}>
-                      {item.matchScore || '98% Match'}
-                    </span>
-                    <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: '600' }}>
-                      {item.year || '2026'}
-                    </span>
+                    {/* Interactive Button Action Bar matching screenshot */}
+                    <div className="popover-content-body">
+                      <div className="popover-action-buttons">
+                        <div className="action-buttons-left">
+                          {/* ⚪ White Circular Play Button */}
+                          <button 
+                            className="netflix-round-btn play-white"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onSelectMedia(item);
+                            }}
+                            title="Play Stream"
+                          >
+                            <Play fill="black" color="black" size={18} style={{ marginLeft: '2px' }} />
+                          </button>
+
+                          {/* 🔘 Checkmark / Plus Button */}
+                          <button 
+                            className={`netflix-round-btn ${isWatchlisted ? 'active-list' : ''}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onToggleWatchlist(item);
+                            }}
+                            title={isWatchlisted ? 'In My List' : 'Add to My List'}
+                          >
+                            {isWatchlisted ? <Check size={18} color="white" /> : <Plus size={18} color="white" />}
+                          </button>
+
+                          {/* 🔘 Thumbs Up Button */}
+                          <button 
+                            className={`netflix-round-btn ${isLiked ? 'active-like' : ''}`}
+                            onClick={(e) => toggleLike(e, item.id)}
+                            title={isLiked ? 'Liked' : 'Like Stream'}
+                          >
+                            <ThumbsUp size={16} color={isLiked ? 'var(--accent-red)' : 'white'} fill={isLiked ? 'var(--accent-red)' : 'none'} />
+                          </button>
+                        </div>
+
+                        {/* 🔘 Down Chevron Expand Button */}
+                        <div className="action-buttons-right">
+                          <button 
+                            className="netflix-round-btn expand-chevron"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onSelectMedia(item);
+                            }}
+                            title="More Info"
+                          >
+                            <ChevronDown size={18} color="white" />
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Specs Row */}
+                      <div className="popover-specs-row">
+                        <span className="match-score">{item.matchScore || '98% Match'}</span>
+                        <span className="rating-pill">{item.rating || 'HD'}</span>
+                        <span className="year-spec">{item.year || '2026'}</span>
+                      </div>
+
+                      {/* Title & Channel Sub */}
+                      <h4 className="popover-title">{item.title}</h4>
+                      <p className="popover-channel">{item.channelTitle || item.category || 'NVideos Stream'}</p>
+
+                      {/* Red Progress Bar */}
+                      {progress > 0 && (
+                        <div className="popover-progress-container">
+                          <div className="popover-progress-fill" style={{ width: `${Math.min(progress, 100)}%` }} />
+                          <span className="popover-progress-text">{progress}% watched</span>
+                        </div>
+                      )}
+                    </div>
                   </div>
-
-                  <h3 className="card-title">{item.title}</h3>
-
-                  <div className="card-sub">
-                    <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '180px' }}>
-                      {item.channelTitle || item.category || 'StreamFlix'}
-                    </span>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onToggleWatchlist(item);
-                      }}
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        color: isWatchlisted ? 'var(--accent-red)' : 'var(--text-secondary)',
-                        cursor: 'pointer',
-                        padding: '2px',
-                        display: 'flex',
-                        alignItems: 'center'
-                      }}
-                      title={isWatchlisted ? 'Remove from My List' : 'Add to My List'}
-                    >
-                      {isWatchlisted ? <Check size={16} color="var(--accent-red)" /> : <Plus size={16} />}
-                    </button>
-                  </div>
-                </div>
+                )}
               </div>
             );
           })}
