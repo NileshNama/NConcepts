@@ -85,8 +85,8 @@ export default function VideoModalPlayer({
     return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
   }, [screenMode]);
 
-  // Auto-hide controls after 3.5 seconds of inactivity in Fullscreen or Theater mode
-  const handleMouseMove = () => {
+  // Motion Auto-Fade Engine: Auto-hide top & bottom controls & mouse cursor after 2.5 seconds of inactivity
+  const triggerActivity = () => {
     setControlsVisible(true);
     if (inactivityTimerRef.current) clearTimeout(inactivityTimerRef.current);
     
@@ -95,15 +95,17 @@ export default function VideoModalPlayer({
         if (!showSpeedMenu && !showEpisodesDrawer) {
           setControlsVisible(false);
         }
-      }, 3500);
+      }, 2500);
     }
   };
 
+  // Start inactivity timer when changing screen mode or toggling menus
   useEffect(() => {
+    triggerActivity();
     return () => {
       if (inactivityTimerRef.current) clearTimeout(inactivityTimerRef.current);
     };
-  }, []);
+  }, [screenMode, showSpeedMenu, showEpisodesDrawer]);
 
   const handleNextEpisode = () => {
     if (isPlaylist && currentEpisodeIndex < episodes.length - 1) {
@@ -133,9 +135,13 @@ export default function VideoModalPlayer({
     >
       <div 
         ref={containerRef}
-        className={`modal-content netflix-modal-container ${screenMode}-container`} 
-        onClick={(e) => e.stopPropagation()}
-        onMouseMove={handleMouseMove}
+        className={`modal-content netflix-modal-container ${screenMode}-container ${(!controlsVisible && screenMode !== 'modal') ? 'hide-cursor' : ''}`} 
+        onClick={(e) => {
+          e.stopPropagation();
+          triggerActivity();
+        }}
+        onMouseMove={triggerActivity}
+        onTouchStart={triggerActivity}
       >
         {/* Dedicated Modal Top Header Bar */}
         {screenMode === 'modal' && (
