@@ -1006,20 +1006,11 @@ body {
   backdrop-filter: blur(4px);
 }
 
-/* NETFLIX ROW TITLES & MEDIA CAROUSEL WRAPPER WITH PURE CSS Z-INDEX ELEVATION */
+/* NETFLIX ROW TITLES & MEDIA CAROUSEL WRAPPER */
 .media-row {
-  margin-bottom: 44px;
+  margin-bottom: 28px;
   padding: 0 4%;
   position: relative;
-  overflow: visible !important;
-  isolation: isolate;
-  z-index: 10;
-  transition: z-index 0.1s ease;
-}
-
-.media-row:hover,
-.media-row:focus-within {
-  z-index: 990 !important;
 }
 
 .row-title {
@@ -1027,7 +1018,7 @@ body {
   font-size: 1.35rem;
   font-weight: 800;
   letter-spacing: -0.025em;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1037,7 +1028,6 @@ body {
 .media-row-wrapper {
   position: relative;
   width: 100%;
-  overflow: visible !important;
 }
 
 /* SLEEK FLOATING GLASSMORPHIC CAROUSEL BUTTONS */
@@ -1086,14 +1076,12 @@ body {
   right: 8px;
 }
 
-/* ROW CONTAINER WITH 100px VERTICAL OVERFLOW CLEARANCE FOR COMPACT HARMONIOUS HOVER CARDS */
+/* CLEAN HORIZONTAL CAROUSEL CONTAINER */
 .row-container {
   display: flex;
   gap: 14px;
   overflow-x: auto;
-  overflow-y: visible !important;
-  padding: 30px 10px 90px 10px !important;
-  margin: -20px 0 -80px 0 !important;
+  padding: 10px 4px 14px 4px;
   scroll-behavior: smooth;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
@@ -1111,12 +1099,6 @@ body {
   position: relative;
   border-radius: var(--radius-md);
   transition: all var(--transition-fast);
-  z-index: 10;
-}
-
-.media-card-wrapper:hover,
-.media-card-wrapper.hovered {
-  z-index: 999 !important;
 }
 
 .media-card {
@@ -1188,34 +1170,30 @@ body {
   color: white;
 }
 
-/* NETFLIX CARD COMPACT HARMONIOUS HOVER POPOVER (290px x 240px) */
-.media-card-hover-popover {
-  position: absolute;
-  top: -10px;
-  width: 290px;
-  z-index: 9999 !important;
-  background: #181818 !important;
+/* FIXED VIEWPORT HOVER OVERLAY (position: fixed, z-index: 9999) - NO SCROLL, NO CUTOFFS */
+.media-card-hover-popover.fixed-viewport {
   border-radius: 8px;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.96), 0 0 0 1px rgba(255, 255, 255, 0.15);
+  background: #181818 !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.98), 0 0 0 1px rgba(255, 255, 255, 0.16);
   overflow: hidden;
   cursor: pointer;
-  animation: popoverFadeIn 0.16s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: popoverFadeIn 0.14s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-[data-theme="light"] .media-card-hover-popover {
+[data-theme="light"] .media-card-hover-popover.fixed-viewport {
   background: #ffffff !important;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(20, 20, 20, 0.12);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(20, 20, 20, 0.14);
 }
 
 @keyframes popoverFadeIn {
-  from { opacity: 0; transform: scale(0.95); }
-  to { opacity: 1; transform: scale(1.04); }
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1.03); }
 }
 
 .popover-thumb-wrapper {
   position: relative;
   width: 100%;
-  height: 163px !important; /* 16:9 ratio for 290px width */
+  height: 163px !important;
   background: #000;
   overflow: hidden;
 }
@@ -1268,7 +1246,7 @@ body {
   background: #ffffff !important;
 }
 
-/* 4 CIRCULAR ACTION BUTTONS BAR MATCHING SCREENSHOT */
+/* 4 CIRCULAR ACTION BUTTONS BAR */
 .popover-action-buttons {
   display: flex;
   align-items: center;
